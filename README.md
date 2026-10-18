@@ -42,6 +42,19 @@ The project includes:
 
 This project is intentionally smaller than a complete navigation system. Its purpose is to demonstrate safe ROS 2 communication, fault handling, testing, and robot integration before adding Nav2, SLAM, localization, and autonomous mission behaviors.
 
+## Demo Video
+
+This demonstration shows the complete warehouse safety sequence:
+
+- The robot begins moving after the safety latch is reset.
+- LiDAR detects an obstacle entering the dynamic stopping zone.
+- The safety monitor activates and latches the emergency stop.
+- The velocity guard blocks outgoing movement commands.
+- Removing the obstacle does not automatically clear the latched stop.
+- A manual reset clears the stop and allows the robot to resume movement.
+
+https://github.com/user-attachments/assets/bcece993-2dda-4d2d-8bb9-1d39ba1f5f40
+
 ## Architecture
 
 ```mermaid
