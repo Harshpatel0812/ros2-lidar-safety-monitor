@@ -31,6 +31,7 @@ jobs:
         run: |
           source /opt/ros/jazzy/setup.bash
           # These runtime dependencies are only needed for the interactive demo.
+          rosdep update --rosdistro jazzy
           rosdep install --from-paths . --ignore-src --rosdistro jazzy -y \
             --skip-keys "rviz2 robot_state_publisher ros_gz_bridge ros_gz_sim turtlebot3_gazebo"
 
