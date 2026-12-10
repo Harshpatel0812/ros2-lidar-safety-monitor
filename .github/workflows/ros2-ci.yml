@@ -1,0 +1,57 @@
+name: ROS 2 Jazzy CI
+
+'on':
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up ROS 2 Jazzy
+        uses: ros-tooling/setup-ros@2d60e14bc521d89ecbf9b5a9703159fdae7b993e # 0.7.22
+        with:
+          required-ros-distributions: jazzy
+
+      - name: Install package dependencies
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          # These runtime dependencies are only needed for the interactive demo.
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths . --ignore-src --rosdistro jazzy -y \
+            --skip-keys "rviz2 robot_state_publisher ros_gz_bridge ros_gz_sim turtlebot3_gazebo"
+
+      - name: Build the package and test targets
+        id: build
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --packages-select robot_safety_monitor \
+            --event-handlers console_direct+ --cmake-args -DBUILD_TESTING=ON
+
+      - name: Run C++ unit tests and ROS 2 launch tests
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/local_setup.bash
+          ctest --test-dir build/robot_safety_monitor --output-on-failure \
+            --no-tests=error -L '^(gtest|launch_test)$'
+
+      - name: Report test results
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: colcon test-result --test-result-base build --verbose
